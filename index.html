@@ -581,7 +581,7 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==
 
 /* ===== LIVE CONTENT FROM GOOGLE SHEET ===== */
 const SHEET='1TXWeI--THlGdKmKpjFBj5h8_ZoVriL-osGqgNjoD-ao';
-const csvURL=tab=>`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
+const csvURL=tab=>`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
 function parseCSV(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
   if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
   else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}
@@ -591,7 +591,7 @@ const safeURL=u=>/^https?:\/\//i.test(u||'')?u:'';
 function imgURL(u){u=(u||'').trim();const m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);
   if(/drive\.google\.com|docs\.google\.com/.test(u)&&m)return`https://lh3.googleusercontent.com/d/${m[1]}=w1400`;return safeURL(u)}
 /* next run */
-getTab('Next run').then(rows=>{const v={};rows.slice(1).forEach(r=>{if(r[0])v[r[0].trim().toLowerCase()]=(r[1]||'').trim()});
+getTab('Next run').then(rows=>{const v={};rows.forEach(r=>{if(r[0])v[r[0].trim().toLowerCase()]=(r[1]||'').trim()});
   if(!/^y/i.test(v['show announcement']||''))return;
   const date=v['date']||'TBA',time=v['time']||'TBA',where=v['meeting point']||'TBA',map=safeURL(v['map link']);
   const set=(i,w)=>{const el=document.querySelectorAll('.board .fl')[i];el.dataset.t=w.toUpperCase().slice(0,22);flap(el,el.dataset.t)};
@@ -605,8 +605,8 @@ getTab('Next run').then(rows=>{const v={};rows.slice(1).forEach(r=>{if(r[0])v[r[
 }).catch(()=>{});
 /* photos */
 getTab('Photos').then(rows=>{const runs=new Map();
-  rows.slice(1).forEach(r=>{const [run,date,link,cap]=r.map(x=>(x||'').trim());const src=imgURL(link);
-    if(!run||!src||/PASTE_YOUR/i.test(link))return;if(!runs.has(run))runs.set(run,{date,items:[]});runs.get(run).items.push([src,cap||run])});
+  rows.forEach(r=>{const [run,date,link,cap]=r.map(x=>(x||'').trim());const src=imgURL(link);
+    if(!run||!src||/PASTE_YOUR/i.test(link)||/^run$/i.test(run))return;if(!runs.has(run))runs.set(run,{date,items:[]});runs.get(run).items.push([src,cap||run])});
   if(!runs.size)return;
   const list=[...runs.entries()].reverse(),first=document.querySelector('#log .ent');
   list.forEach(([name,r],n)=>{const key='s'+n;P[key]=r.items;
