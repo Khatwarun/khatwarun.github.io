@@ -541,6 +541,7 @@ f.addEventListener('submit',e=>{
     wa.innerHTML=CONFIG.whatsapp.map((num,i)=>`<a class="btn${i?' lt':''}" href="https://wa.me/${num}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${i?'Or organizer 2':'Send on WhatsApp'} →</a>`).join('')+`<small style="color:var(--mute)">Organizers: ${CONFIG.whatsapp.map(x=>'0'+x.slice(2)).join(' · ')}</small>`;wa.hidden=false;
     $('msg').textContent=first==='Yes'?'Welcome to the crew! Tap below to send your details on WhatsApp so we can save you a spot.':'Good to have you back. Tap below to send your details to the crew on WhatsApp.';
   }else $('msg').textContent=first==='Yes'?'Welcome to the crew! Registration for the next run opens soon — we’ll announce it before Friday.':'Good to have you back! Registration for the next run opens soon — watch our socials.';
+  if(CONFIG.leaderboard)fetch(CONFIG.leaderboard,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'reg',name:n,phone:ph,ig,first})}).catch(()=>{});
   f.hidden=true;$('after').hidden=false;confetti($('after'));
 });
 $('again').addEventListener('click',()=>{f.reset();f.hidden=false;$('after').hidden=true;$('wa').hidden=true;$('wa').innerHTML='';f.nm.focus()});
