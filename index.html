@@ -579,7 +579,7 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')stepL(-1);if(e.key==='ArrowRight')stepL(1)});
 
 /* ===== LIVE CONTENT FROM GOOGLE SHEET ===== */
-const SHEET='1vXmlDxy3Mzkm64TU3zY22oesKminmSJM6C7rkjL_TNo';
+const SHEET='1TXWeI--THlGdKmKpjFBj5h8_ZoVriL-osGqgNjoD-ao';
 const csvURL=tab=>`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
 function parseCSV(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
   if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
