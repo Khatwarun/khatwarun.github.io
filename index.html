@@ -150,6 +150,16 @@ header .btn{min-height:44px;padding:0 18px;font-size:14px;box-shadow:3px 3px 0 v
 .toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);background:var(--ink);color:#fff;font:800 15px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:8px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .keys{margin:14px 2px 0;font-size:14px;color:var(--mute)}
+.lbd{margin-top:22px;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:20px;box-shadow:4px 4px 0 var(--ink)}
+.lbh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin-bottom:12px}.lbh h3{font-size:clamp(24px,3vw,30px)}
+.lbh span{font:600 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#lbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#lbl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;background:#fff;border:1.5px solid var(--line);border-radius:10px;font-weight:600}
+#lbl li b{font:900 20px Archivo,sans-serif;color:var(--red)}#lbl li:first-child{border-color:var(--red);background:#fff4f2}
+#lbl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbl em{font:800 18px Archivo,sans-serif;font-style:normal}
+#lbl li.me{outline:2px solid var(--ink)}
+.gname{display:flex!important;gap:8px;justify-content:center;margin:0 auto 14px;max-width:360px}.gname[hidden]{display:none!important}
+.gname input{flex:1;min-height:48px}.gname .btn{min-height:48px;padding:0 18px}
 </style>
 <section id="play"><div class="wrap">
   <p class="k">Warm-up</p>
@@ -159,9 +169,10 @@ header .btn{min-height:44px;padding:0 18px;font-size:14px;box-shadow:3px 3px 0 v
     <canvas id="cv" tabindex="0" aria-label="Runner game. Tap, click or press space to jump; jump again in the air for a double jump."></canvas>
     <div class="ghud"><div><b id="gm">0</b>metres</div><div><b id="gk">0</b>khatwas</div><div class="bst"><b id="gb">0</b>your best</div></div>
     <div class="toast" id="toast"></div>
-    <div class="gov" id="gov"><div><h3 id="gt">Ready, set…</h3><p id="gs">Tap the track or press space to jump. Tap again mid-air for a double jump.</p><div class="gb"><button class="btn" id="gplay">Start running</button><a class="btn lt" id="gjoin" href="#register" hidden>Join the real run →</a></div></div></div>
+    <div class="gov" id="gov"><div><h3 id="gt">Ready, set…</h3><p id="gs">Tap the track or press space to jump. Tap again mid-air for a double jump.</p><form class="gname" id="gname" hidden><input id="gnm" maxlength="18" placeholder="Your name for the leaderboard" aria-label="Your name for the leaderboard" autocomplete="nickname"><button class="btn" type="submit">Post</button></form><div class="gb"><button class="btn" id="gplay">Start running</button><a class="btn lt" id="gjoin" href="#register" hidden>Join the real run →</a></div></div></div>
   </div>
   <p class="keys">Tap · click · space · ↑ to jump</p>
+  <div class="lbd" id="lbd" hidden><div class="lbh"><h3>Crew leaderboard</h3><span>Top 10 · all time</span></div><ol id="lbl"></ol></div>
 </div></section>
 
 <!-- ===== REGISTER ===== -->
@@ -382,6 +393,7 @@ fieldset{border:0;padding:0;margin:0}legend{font:700 13px Montserrat,sans-serif;
 /* ===== EDIT THIS ===== */
 const CONFIG={
   whatsapp:["201060908600","201092711506"],  /* organizer WhatsApp numbers (country code 20, no leading 0) — sign-ups are sent here */
+  leaderboard:"",  /* Apps Script web app URL for the shared game leaderboard */
   strava:""     /* your Strava club link, e.g. "https://www.strava.com/clubs/khatwa" */
 };
 /* ===================== */
@@ -437,7 +449,7 @@ function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;c
   if(!trees.length)for(let i=0;i<6;i++)trees.push({x:i*(W/5)+Math.random()*60,h:60+Math.random()*50});draw()}
 function reset(){dist=0;ks=0;speed=300;y=0;vy=0;jumps=0;obs=[];items=[];pops=[];obsT=1.2;itemT=.8;nextMs=100;$('gm').textContent=0;$('gk').textContent=0}
 function say(s){toast.textContent=s;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),1600)}
-function start(){reset();state='run';gov.hidden=true;cv.focus({preventScroll:true});last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function start(){$('gname').hidden=true;reset();state='run';gov.hidden=true;cv.focus({preventScroll:true});last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function jump(){if(state!=='run')return;if(y===0){vy=760;jumps=1}else if(jumps<2){vy=640;jumps=2}}
 const OB=[{t:'cone',w:26,h:34},{t:'bottle',w:16,h:30},{t:'hurdle',w:36,h:44},{t:'cone2',w:58,h:34}];
 function loop(ts){const dt=Math.min(.034,(ts-last)/1000);last=ts;
@@ -458,7 +470,7 @@ function over(){state='over';cancelAnimationFrame(raf);const m=Math.floor(dist),
   const quip=m<60?'Even our warm-up lasts longer than that.':m<180?'Solid start. Friday will fix the rest.':m<350?'That’s a real run. The crew is impressed.':'Okay, you’re officially pacer material.';
   $('gt').textContent=(nb&&m>20?'New best! ':'')+m+'m';
   $('gs').textContent=`You collected ${ks} khatwa${ks===1?'':'s'}. ${quip}`;
-  $('gplay').textContent='Run again';$('gjoin').hidden=false;gov.hidden=false;draw(true);if(nb&&m>150)confetti($('game'))}
+  $('gplay').textContent='Run again';$('gjoin').hidden=false;gov.hidden=false;lastM=m;if(CONFIG.leaderboard&&m>=10){$('gname').hidden=false;try{$('gnm').value=localStorage.getItem('kh-name')||''}catch(e){}}draw(true);if(nb&&m>150)confetti($('game'))}
 /* drawing */
 function draw(hit){if(!W)return;const c=cx;c.clearRect(0,0,W,H);
   /* sky + sun */
@@ -500,6 +512,20 @@ $('gplay').onclick=()=>{state==='paused'?resume():start()};
 addEventListener('keydown',e=>{if(!gIn||['INPUT','TEXTAREA','BUTTON','A'].includes(document.activeElement.tagName)&&document.activeElement!==cv)return;
   if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();if(state==='run')jump();else if(!e.repeat)(state==='paused'?resume():start())}});
 addEventListener('resize',size);size();footImg.onload=()=>draw();
+
+
+/* ===== SHARED LEADERBOARD ===== */
+let lastM=0,myName='';
+const LB=CONFIG.leaderboard;
+function renderLB(list){if(!Array.isArray(list))return;
+  $('lbl').innerHTML=list.length?list.map((r,i)=>`<li${myName&&String(r.name).toLowerCase()===myName.toLowerCase()?' class="me"':''}><b>${i+1}</b><span>${esc(String(r.name))}</span><em>${Math.floor(Number(r.m)||0)}m</em></li>`).join(''):'<li><b>–</b><span>No scores yet. Be the first!</span><em></em></li>';
+  $('lbd').hidden=false}
+const loadLB=()=>fetch(LB).then(r=>r.json()).then(renderLB).catch(()=>{});
+if(LB)loadLB();
+$('gname').addEventListener('submit',e=>{e.preventDefault();const name=$('gnm').value.trim().slice(0,18);if(!name){$('gnm').focus();return}
+  myName=name;try{localStorage.setItem('kh-name',name)}catch(e){}
+  $('gname').hidden=true;$('gs').textContent=`Posted ${lastM}m for ${name}! Check the leaderboard below.`;
+  fetch(LB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,m:lastM})}).then(r=>r.json()).then(renderLB).catch(()=>setTimeout(loadLB,1500))});
 
 /* ===== REGISTER ===== */
 const f=$('f');
