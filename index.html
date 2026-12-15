@@ -215,7 +215,7 @@ fieldset{border:0;padding:0;margin:0}legend{font:700 13px Montserrat,sans-serif;
       <p id="err" role="alert"></p>
       <div><button class="btn" type="submit">Register →</button></div>
     </form>
-    <div id="after" hidden aria-live="polite"><img data-foot alt=""><h3 id="ah">You’re in!</h3><p id="msg"></p><a class="btn" id="wa" href="#" target="_blank" rel="noopener" hidden>Send on WhatsApp →</a><button class="again" id="again">Register someone else</button></div>
+    <div id="after" hidden aria-live="polite"><img data-foot alt=""><h3 id="ah">You’re in!</h3><p id="msg"></p><div id="wa" hidden style="display:grid;gap:10px;justify-items:center"></div><button class="again" id="again">Register someone else</button></div>
   </div>
 </div></section>
 
@@ -381,7 +381,7 @@ fieldset{border:0;padding:0;margin:0}legend{font:700 13px Montserrat,sans-serif;
 {
 /* ===== EDIT THIS ===== */
 const CONFIG={
-  whatsapp:"",  /* optional: crew WhatsApp number, e.g. "201001234567" — sign-ups get sent there */
+  whatsapp:["201060908600","201092711506"],  /* organizer WhatsApp numbers (country code 20, no leading 0) — sign-ups are sent here */
   strava:""     /* your Strava club link, e.g. "https://www.strava.com/clubs/khatwa" */
 };
 /* ===================== */
@@ -510,14 +510,14 @@ f.addEventListener('submit',e=>{
   $('err').textContent='';
   const nm=n.split(' ')[0],wa=$('wa');
   $('ah').textContent=`You’re in, ${nm}!`;
-  if(CONFIG.whatsapp){
+  if(CONFIG.whatsapp&&CONFIG.whatsapp.length){
     const t=`Hi Khatwa! I'd like to join the next Friday run.\nName: ${n}\nPhone: ${ph}${ig?'\nInstagram: '+ig:''}\nFirst run with Khatwa: ${first}`;
-    wa.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(t);wa.hidden=false;
-    $('msg').textContent=first==='Yes'?'Welcome to the crew! Tap below to send your details so we can save you a spot.':'Good to have you back. Tap below to send your details to the crew.';
+    wa.innerHTML=CONFIG.whatsapp.map((num,i)=>`<a class="btn${i?' lt':''}" href="https://wa.me/${num}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${i?'Or organizer 2':'Send on WhatsApp'} →</a>`).join('')+`<small style="color:var(--mute)">Organizers: ${CONFIG.whatsapp.map(x=>'0'+x.slice(2)).join(' · ')}</small>`;wa.hidden=false;
+    $('msg').textContent=first==='Yes'?'Welcome to the crew! Tap below to send your details on WhatsApp so we can save you a spot.':'Good to have you back. Tap below to send your details to the crew on WhatsApp.';
   }else $('msg').textContent=first==='Yes'?'Welcome to the crew! Registration for the next run opens soon — we’ll announce it before Friday.':'Good to have you back! Registration for the next run opens soon — watch our socials.';
   f.hidden=true;$('after').hidden=false;confetti($('after'));
 });
-$('again').addEventListener('click',()=>{f.reset();f.hidden=false;$('after').hidden=true;$('wa').hidden=true;f.nm.focus()});
+$('again').addEventListener('click',()=>{f.reset();f.hidden=false;$('after').hidden=true;$('wa').hidden=true;$('wa').innerHTML='';f.nm.focus()});
 
 /* ===== NEXT RUN BOARD ===== */
 const flap=(el,word)=>{const len=Math.max(word.length,4);el.innerHTML=Array.from({length:len},()=>'<i> </i>').join('');
